@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pua Kumbu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- AUDIO — existing assets (double extension is real) -->
+<audio id="audio-wind"        loop preload="auto" src="assets/audio/wind.mp3.mp3"></audio>
+<audio id="audio-flip"        preload="auto"      src="assets/audio/flip.mp3.mp3"></audio>
+<audio id="audio-swoosh"      preload="auto"      src="assets/audio/swoosh.mp3.mp3"></audio>
+<audio id="audio-uipopup"     preload="auto"      src="assets/audio/uipopup.mp3.mp3"></audio>
+<audio id="audio-datareveal"  preload="auto"      src="assets/audio/datareveal.mp3.mp3"></audio>
+<audio id="audio-windowcreak" preload="auto"      src="assets/audio/windowcreak.mp3.mp3"></audio>
+
+<!-- AUDIO — reserved interfaces (drop files to activate) -->
+<audio id="audio-intro"       preload="auto"      src="assets/audio/intro.mp3"></audio>
+<audio id="audio-wave-amb"    loop preload="auto" src="assets/audio/wave_ambient.mp3"></audio>
+<audio id="audio-fabric-amb"  loop preload="auto" src="assets/audio/fabric_ambient.mp3"></audio>
+<audio id="audio-final"       preload="auto"      src="assets/audio/final.mp3"></audio>
+<audio id="audio-global"      loop preload="auto"   src="assets/audio/background_music.mp3"></audio>
+
+<!-- AUDIO — three ribbon pluck sounds (independent interfaces) -->
+<audio id="audio-ribbon-1"    preload="auto"      src="assets/audio/ribbon_1.mp3"></audio>
+<audio id="audio-ribbon-2"    preload="auto"      src="assets/audio/ribbon_2.mp3"></audio>
+<audio id="audio-ribbon-3"    preload="auto"      src="assets/audio/ribbon_3.mp3"></audio>
+
+<!-- AUDIO — reserved per-fabric ambients (drop files to activate, see config.js) -->
+<audio id="audio-fabric-01"   loop preload="auto" src="assets/audio/fabric_01_ambient.mp3"></audio>
+<audio id="audio-fabric-02"   loop preload="auto" src="assets/audio/fabric_02_ambient.mp3"></audio>
+<audio id="audio-fabric-03"   loop preload="auto" src="assets/audio/fabric_03_ambient.mp3"></audio>
+
+<!-- AUDIO — reserved per-motif reveal sounds (drop files to activate, see config.js) -->
+<audio id="audio-pk1-m1"      preload="auto"      src="assets/audio/pk1_motif_1.mp3"></audio>
+<audio id="audio-pk1-m2"      preload="auto"      src="assets/audio/pk1_motif_2.mp3"></audio>
+<audio id="audio-pk1-m3"      preload="auto"      src="assets/audio/pk1_motif_3.mp3"></audio>
+<audio id="audio-pk2-m1"      preload="auto"      src="assets/audio/pk2_motif_1.mp3"></audio>
+<audio id="audio-pk2-m2"      preload="auto"      src="assets/audio/pk2_motif_2.mp3"></audio>
+<audio id="audio-pk2-m3"      preload="auto"      src="assets/audio/pk2_motif_3.mp3"></audio>
+<audio id="audio-pk2-m4"      preload="auto"      src="assets/audio/pk2_motif_4.mp3"></audio>
+<audio id="audio-pk3-m1"      preload="auto"      src="assets/audio/pk3_motif_1.mp3"></audio>
+<audio id="audio-pk3-m2"      preload="auto"      src="assets/audio/pk3_motif_2.mp3"></audio>
+<audio id="audio-pk3-m3"      preload="auto"      src="assets/audio/pk3_motif_3.mp3"></audio>
+<audio id="audio-pk3-m4"      preload="auto"      src="assets/audio/pk3_motif_4.mp3"></audio>
+<audio id="audio-pk3-m5"      preload="auto"      src="assets/audio/pk3_motif_5.mp3"></audio>
+
+<div id="app">
+
+  <!-- State 0: SCREENSAVER — pure video, NO text at all -->
+  <div id="state-screensaver" class="state active">
+    <video id="screensaver-video" class="fullscreen-video" loop playsinline muted></video>
+  </div>
+
+  <!-- State 1: INTRO — pure video -->
+  <div id="state-intro" class="state">
+    <video id="intro-video" class="fullscreen-video" playsinline muted></video>
+  </div>
+
+  <!-- State 2: WAVE — bg video + fg video (blend) + canvas ribbons -->
+  <div id="state-wave" class="state">
+    <video id="wave-bg-video" class="fullscreen-video layer-bg" playsinline muted></video>
+    <video id="wave-fg-video" class="fullscreen-video layer-screen" loop playsinline muted></video>
+    <canvas id="wave-canvas" class="layer-canvas"></canvas>
+  </div>
+
+  <!-- State TRANSFORM -->
+  <div id="state-transform" class="state">
+    <video id="transform-video" class="fullscreen-video" playsinline muted></video>
+  </div>
+
+  <!-- State 3: FABRIC — bg video + canvas overlays -->
+  <div id="state-fabric" class="state">
+    <video id="fabric-bg-video" class="fullscreen-video layer-bg" loop playsinline muted></video>
+    <div id="fabric-bg-image" class="fullscreen-image layer-bg"></div>
+    <canvas id="fabric-canvas" class="layer-canvas"></canvas>
+    <div id="fabric-hint" class="wave-hint hidden">↳ wave to continue</div>
+  </div>
+
+  <!-- State 4: MOTIF EXPLAIN — full-screen video -->
+  <div id="state-motif" class="state">
+    <video id="motif-video" class="fullscreen-video" playsinline muted></video>
+    <div id="motif-hint" class="wave-hint hidden">↳ wave to return</div>
+  </div>
+
+  <!-- State TURN_PAGE -->
+  <div id="state-turnpage" class="state">
+    <video id="turnpage-video" class="fullscreen-video" playsinline muted></video>
+    <div id="turnpage-hint" class="wave-hint hidden">↳ wave to continue</div>
+  </div>
+
+  <!-- State FINAL -->
+  <div id="state-final" class="state">
+    <video id="final-video" class="fullscreen-video" playsinline muted></video>
+    <button id="btn-begin-again" class="begin-again-btn">begin again</button>
+  </div>
+
+  <!-- Camera debug (press D) -->
+  <div id="camera-preview" class="camera-preview hidden">
+    <video id="camera-video" playsinline muted></video>
+    <canvas id="camera-overlay" class="camera-overlay"></canvas>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/hand-tracker.js"></script>
+<script src="js/wave.js"></script>
+<script src="js/fabric.js"></script>
+<script src="js/motif-player.js"></script>
+<script src="js/hotspot-editor.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
